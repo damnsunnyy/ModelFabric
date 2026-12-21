@@ -1,4 +1,4 @@
-interface Env { AI: Ai; APP_ORIGIN: string; DEFAULT_MODEL: string; }
+interface Env { AI: Ai; APP_ORIGIN: string; DEFAULT_MODEL: string; SUPABASE_URL: string; SUPABASE_ANON_KEY: string; OWNER_EMAIL?: string; }
 type Msg = { role: 'user'|'assistant'|'system'; content: string };
 const headers = (origin: string) => ({
   'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST,GET,OPTIONS',
@@ -17,7 +17,7 @@ async function verifyUser(request: Request, env: Env) {
   const response = await fetch(env.SUPABASE_URL + '/auth/v1/user', {
     headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token }
   });
-  return response.ok;
+  if (!response.ok) return false;\n  if (env.OWNER_EMAIL) {\n    const user = await response.json() as { email?: string };\n    return (user.email || '').toLowerCase() === env.OWNER_EMAIL.toLowerCase();\n  }\n  return true;
 }
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
