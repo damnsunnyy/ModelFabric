@@ -1,0 +1,7 @@
+{
+  "base_url": "http://127.0.0.1:11434",
+  "timeout_seconds": 120,
+  "max_concurrency": 3,
+  "models": ["mistral", "llama3.2"],
+  "judge_model": "mistral"
+}
