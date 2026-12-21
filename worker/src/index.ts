@@ -1,4 +1,5 @@
-interface Ai { run(model: string, input: { messages: Msg[]; max_tokens?: number; temperature?: number }): Promise<unknown>; }\ninterface Env { AI: Ai; APP_ORIGIN: string; DEFAULT_MODEL: string; SUPABASE_URL: string; SUPABASE_ANON_KEY: string; OWNER_EMAIL?: string; }
+interface AiBinding { run(model: string, input: { messages: Msg[]; max_tokens?: number; temperature?: number }): Promise<unknown>; }
+interface Env { AI: AiBinding; APP_ORIGIN: string; DEFAULT_MODEL: string; SUPABASE_URL: string; SUPABASE_ANON_KEY: string; OWNER_EMAIL?: string; }
 type Msg = { role: 'user'|'assistant'|'system'; content: string };
 const headers = (origin: string) => ({
   'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST,GET,OPTIONS',
