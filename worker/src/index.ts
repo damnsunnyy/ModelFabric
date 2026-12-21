@@ -17,7 +17,12 @@ async function verifyUser(request: Request, env: Env) {
   const response = await fetch(env.SUPABASE_URL + '/auth/v1/user', {
     headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token }
   });
-  if (!response.ok) return false;\n  if (env.OWNER_EMAIL) {\n    const user = await response.json() as { email?: string };\n    return (user.email || '').toLowerCase() === env.OWNER_EMAIL.toLowerCase();\n  }\n  return true;
+  if (!response.ok) return false;
+  if (env.OWNER_EMAIL) {
+    const user = await response.json() as { email?: string };
+    return (user.email || '').toLowerCase() === env.OWNER_EMAIL.toLowerCase();
+  }
+  return true;
 }
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
