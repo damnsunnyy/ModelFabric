@@ -33,10 +33,10 @@ No credit card should be required for the intended free setup. AI usage is quota
    npm install
    npx wrangler login
    npx wrangler secret put SUPABASE_URL
-   npx wrangler secret put SUPABASE_ANON_KEY
+   npx wrangler secret put SUPABASE_ANON_KEY\nnpx wrangler secret put OWNER_EMAIL
    npm run deploy
    ```
-   Enter the Supabase Project URL and public anon/publishable key when prompted. These are not service-role secrets.
+   Enter the Supabase Project URL, public anon/publishable key, and the exact email address you will use for your personal account. The owner email allowlist keeps the AI endpoint private. These are not service-role secrets.
 4. In Worker → Settings → Bindings, add a Workers AI binding named exactly `AI`. (The wrangler.toml already declares it; check it appears after deployment.)
 5. In Worker → Settings → Variables, set `APP_ORIGIN` to your deployed Pages URL, e.g. `https://your-project.pages.dev`. Redeploy after changing configuration.
 6. Copy the Worker URL, e.g. `https://modelfabric-api.<your-subdomain>.workers.dev`.
@@ -88,4 +88,4 @@ Open http://localhost:5173.
 - The browser only receives the public Supabase key. The service-role key must never be added to Vite variables.
 - Worker validates the Supabase access token before inference.
 - Long-term memory is opt-in/manual in this release; raw conversation history is stored separately.
-- Before opening signups to the public, add abuse controls, usage caps, email verification and monitoring. This build is personal-first; do not advertise it as a public multi-tenant production service yet.
+- Before opening signups to the public, add abuse controls, usage caps, email verification and monitoring. This build is owner-only/personal-first: the Worker rejects inference requests unless the signed-in email matches OWNER_EMAIL. Do not advertise it as a public multi-tenant production service.
