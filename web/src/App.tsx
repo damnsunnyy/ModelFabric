@@ -45,20 +45,20 @@ export default function App() {
   async function send(text=input){ const prompt=text.trim();if(!prompt||busy||!supabase||!session)return;setInput('');setError('');setBusy(true);
     let chatId=active;
     if(!chatId){const {data,error:ce}=await supabase.from('conversations').insert({user_id:session.user.id,title:titleOf(prompt)}).select('id').single();if(ce||!data){setError(ce?.message||'Could not create conversation.');setBusy(false);return;}chatId=data.id;setActive(chatId);}
-    const userMessage:Message={id:uid(),role:'user',content:prompt};const next=[...messages,userMessage];setMessages(next);await persistMessage(chatId,'user',prompt);
+    if(!chatId){setError('Could not create a conversation.');setBusy(false);return;}\n    const conversationId=chatId;\n    const userMessage:Message={id:uid(),role:'user',content:prompt};const next=[...messages,userMessage];setMessages(next);await persistMessage(conversationId,'user',prompt);
     const memoryContext=memories.length?'Relevant saved user context (use only when relevant):\n'+memories.map(m=>'- '+m.content).join('\n'):'';
     const history=next.slice(-12).map(m=>({role:m.role,content:m.content}));
-    if(memoryContext)history.unshift({role:'system' as const,content:memoryContext});
+    const history: {role:'user'|'assistant'|'system';content:string}[] = next.slice(-12).map(m=>({role:m.role,content:m.content}));\n    if(memoryContext)history.unshift({role:'system',content:memoryContext});
     try{
       const token=session.access_token;const response=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({messages:history,mode})});
       const data=await response.json();if(!response.ok)throw new Error(data.error||'Request failed');
-      const answer=String(data.answer||'');setMessages(prev=>[...prev,{role:'assistant',content:answer}]);await persistMessage(chatId,'assistant',answer);
-      await supabase.from('conversations').update({updated_at:new Date().toISOString()}).eq('id',chatId);loadChats();
+      const answer=String(data.answer||'');setMessages(prev=>[...prev,{role:'assistant',content:answer}]);await persistMessage(conversationId,'assistant',answer);
+      await supabase.from('conversations').update({updated_at:new Date().toISOString()}).eq('id',conversationId);loadChats();
     }catch(e){setError(e instanceof Error?e.message:'Something went wrong.');}
     finally{setBusy(false);}
   }
   function onKey(e:KeyboardEvent<HTMLTextAreaElement>){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
-  async function addMemory(e:FormEvent){e.preventDefault();if(!supabase||!memoryInput.trim())return;const {error:e}=await supabase.from('memories').insert({user_id:session.user.id,content:memoryInput.trim()});if(e)setError(e.message);else{setMemoryInput('');loadMemories();}}
+  async function addMemory(e:FormEvent){e.preventDefault();if(!supabase||!memoryInput.trim())return;const {error:insertError}=await supabase.from('memories').insert({user_id:session.user.id,content:memoryInput.trim()});if(insertError)setError(insertError.message);else{setMemoryInput('');loadMemories();}}
   async function deleteMemory(id:string){if(!supabase)return;await supabase.from('memories').delete().eq('id',id);loadMemories();}
   async function deleteChat(id:string){if(!supabase)return;await supabase.from('conversations').delete().eq('id',id);if(active===id)newChat();loadChats();}
   async function searchWeb(e:FormEvent){e.preventDefault();if(!webQuery.trim())return;setSearchBusy(true);setWebResults([]);try{const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(webQuery)+'&format=json&origin=*&srlimit=7');const d=await r.json();setWebResults((d.query?.search||[]).map((x:any)=>({title:x.title,snippet:x.snippet.replace(/<[^>]*>/g,''),url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_'))})));}catch{setError('Search is temporarily unavailable.');}finally{setSearchBusy(false);}}
