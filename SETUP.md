@@ -21,7 +21,7 @@ No credit card should be required for the intended free setup. AI usage is quota
 4. Paste and run all of `supabase/schema.sql`.
 5. Open Project Settings → API. Copy the Project URL and the publishable/anon public key (never use a service-role key in the browser).
 6. Authentication → URL Configuration: set Site URL to your Cloudflare Pages URL after deployment. Add that URL and `http://localhost:5173` to Redirect URLs.
-7. For easiest first test, Authentication → Providers → Email: decide whether to require email confirmation. If confirmation is enabled, users must verify their email.
+7. For easiest first test, Authentication → Providers → Email: decide whether to require email confirmation. This is a personal-only release: configure the same owner email in the frontend and Worker allowlist. If confirmation is enabled, users must verify their email.
 
 ## 2. Deploy the API Worker
 
@@ -49,7 +49,7 @@ No credit card should be required for the intended free setup. AI usage is quota
 4. Add these environment variables for Production (and Preview if desired):
    - `VITE_SUPABASE_URL` = your Supabase Project URL
    - `VITE_SUPABASE_ANON_KEY` = your public anon/publishable key
-   - `VITE_API_URL` = your Worker URL
+   - `VITE_API_URL` = your Worker URL\n   - `VITE_OWNER_EMAIL` = the exact email address allowed to sign in
 5. Deploy. Copy the Pages URL and add it to Supabase Auth URL Configuration and the Worker `APP_ORIGIN`.
 
 ## 4. Local development (optional)
