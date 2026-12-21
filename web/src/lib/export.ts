@@ -20,7 +20,7 @@ export async function downloadPptx(title: string, content: string) {
     slide.addText(heading, { x:.65,y:.55,w:12,h:.75,fontFace:'Aptos Display',fontSize:26,bold:true,color:'F4F7FB',margin:0 });
     slide.addShape(pptx.ShapeType.line,{x:.65,y:1.48,w:1.1,h:0,line:{color:'60D6C5',width:2}});
     const body = lines.map(x=>x.replace(/^[-*]\s*/, '• ').replace(/^\d+\.\s*/, '• ')).join('\n');
-    slide.addText(body || ' ', { x:.75,y:1.85,w:11.7,h:4.9,fontFace:'Aptos',fontSize:18,color:'D3DCEB',breakLine:false,fit:'shrink',valign:'top',paraSpaceAfterPt:12,margin:.08 });
+    slide.addText(body || ' ', { x:.75,y:1.85,w:11.7,h:4.9,fontFace:'Aptos',fontSize:18,color:'D3DCEB',breakLine:false,fit:'shrink',valign:'top',paraSpaceAfter:12,margin:.08 });
     slide.addText(`${i+1} / ${chunks.length}`,{x:11.8,y:7.05,w:.8,h:.2,fontSize:9,color:'8492A8',align:'right'});
   }
   await pptx.writeFile({ fileName: title.toLowerCase().replace(/[^a-z0-9]+/g,'-') + '.pptx' });
