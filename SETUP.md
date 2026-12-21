@@ -78,7 +78,7 @@ Open http://localhost:5173.
 - Multi-model fan-out and judge synthesis: next engineering milestone. The cloud API is deliberately single-model first to keep the free quota from being consumed rapidly.
 - General live web search with source citations: not included yet; Wikipedia search is clearly labeled.
 - PDF/DOCX upload parsing: initial uploads accept TXT, Markdown, CSV and JSON only.
-- GitHub OAuth/API actions: not yet enabled. Do not paste personal access tokens into chat.
+- GitHub integration: read-only public profile/repository lookup and recent commit metadata are enabled through GitHub's unauthenticated API. Private repositories, OAuth, and write actions are not enabled. No personal access token is requested.
 - Voice, image generation, arbitrary file conversion, and background agents are not included in this initial build.
 - There is no unlimited free AI. Workers AI has a daily free allowance and requests may stop when it is exhausted. Supabase free projects may pause after inactivity. Free-tier terms can change.
 
