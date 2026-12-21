@@ -8,6 +8,7 @@ type Chat = { id:string; title:string; updated_at:string };
 type Message = { id?:string; role:'user'|'assistant'; content:string; created_at?:string };
 type Memory = { id:string; content:string; created_at:string };
 const API = (import.meta.env.VITE_API_URL as string || '').replace(/\/$/,'');
+const OWNER_EMAIL = (import.meta.env.VITE_OWNER_EMAIL as string || '').toLowerCase();
 const uid = () => crypto.randomUUID();
 const titleOf = (s:string) => s.trim().slice(0,58) || 'New conversation';
 
@@ -15,7 +16,7 @@ function AuthScreen() {
   const [mode,setMode] = useState<'signin'|'signup'>('signin');
   const [email,setEmail] = useState(''); const [password,setPassword] = useState('');
   const [busy,setBusy] = useState(false); const [notice,setNotice] = useState('');
-  async function submit(e:FormEvent) { e.preventDefault(); if(!supabase)return; setBusy(true);setNotice('');
+  async function submit(e:FormEvent) { e.preventDefault(); if(!supabase)return; if(OWNER_EMAIL && email.trim().toLowerCase()!==OWNER_EMAIL){setNotice('This is a private personal workspace. Use the owner email configured for this deployment.');return;} setBusy(true);setNotice('');
     const result = mode==='signup' ? await supabase.auth.signUp({email,password}) : await supabase.auth.signInWithPassword({email,password});
     setBusy(false); setNotice(result.error?.message || (mode==='signup'?'Check your email if confirmation is enabled.':'Signed in.'));
   }
