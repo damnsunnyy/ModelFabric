@@ -13,17 +13,15 @@ function safeOrigin(request: Request, env: Env) {
   return origin === env.APP_ORIGIN || origin.endsWith('.pages.dev') ? origin : env.APP_ORIGIN;
 }
 async function verifyUser(request: Request, env: Env) {
+  if (!env.OWNER_EMAIL) return false;
   const token = request.headers.get('Authorization')?.replace(/^Bearer\s+/i,'');
   if (!token) return false;
   const response = await fetch(env.SUPABASE_URL + '/auth/v1/user', {
     headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token }
   });
   if (!response.ok) return false;
-  if (env.OWNER_EMAIL) {
-    const user = await response.json() as { email?: string };
-    return (user.email || '').toLowerCase() === env.OWNER_EMAIL.toLowerCase();
-  }
-  return true;
+  const user = await response.json() as { email?: string };
+  return (user.email || '').toLowerCase() === env.OWNER_EMAIL.toLowerCase();
 }
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
