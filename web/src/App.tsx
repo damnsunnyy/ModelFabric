@@ -48,9 +48,7 @@ export default function App() {
     if(!chatId){setError('Could not create a conversation.');setBusy(false);return;}
     const conversationId=chatId;
     const userMessage:Message={id:uid(),role:'user',content:prompt};const next=[...messages,userMessage];setMessages(next);await persistMessage(conversationId,'user',prompt);
-    const memoryContext=memories.length?'Relevant saved user context (use only when relevant):
-'+memories.map(m=>'- '+m.content).join('
-'):'';
+    const memoryContext=memories.length?'Relevant saved user context (use only when relevant):\n'+memories.map(m=>'- '+m.content).join('\n'):'';
     const history: {role:'user'|'assistant'|'system';content:string}[] = next.slice(-12).map(m=>({role:m.role,content:m.content}));
     if(memoryContext)history.unshift({role:'system',content:memoryContext});
     try{
@@ -66,10 +64,7 @@ export default function App() {
   async function deleteMemory(id:string){if(!supabase)return;await supabase.from('memories').delete().eq('id',id);loadMemories();}
   async function deleteChat(id:string){if(!supabase)return;await supabase.from('conversations').delete().eq('id',id);if(active===id)newChat();loadChats();}
   async function searchWeb(e:FormEvent){e.preventDefault();if(!webQuery.trim())return;setSearchBusy(true);setWebResults([]);try{const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(webQuery)+'&format=json&origin=*&srlimit=7');const d=await r.json();setWebResults((d.query?.search||[]).map((x:any)=>({title:x.title,snippet:x.snippet.replace(/<[^>]*>/g,''),url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_'))})));}catch{setError('Search is temporarily unavailable.');}finally{setSearchBusy(false);}}
-  async function uploadText(file?:File){if(!file)return;const ext=file.name.split('.').pop()?.toLowerCase();if(!['txt','md','csv','json'].includes(ext||'')){setError('For this first release, upload .txt, .md, .csv or .json files. PDF/DOCX extraction is not enabled yet.');return;}const text=await file.text();setInput(v=>v+'
-
-[Attached file: '+file.name+']
-'+text.slice(0,12000));}
+  async function uploadText(file?:File){if(!file)return;const ext=file.name.split('.').pop()?.toLowerCase();if(!['txt','md','csv','json'].includes(ext||'')){setError('For this first release, upload .txt, .md, .csv or .json files. PDF/DOCX extraction is not enabled yet.');return;}const text=await file.text();setInput(v=>v+'\n\n[Attached file: '+file.name+']\n'+text.slice(0,12000));}
   const filteredChats=useMemo(()=>chats.filter(c=>c.title.toLowerCase().includes(historyQuery.toLowerCase())),[chats,historyQuery]);
   if(!authReady)return <div className="loading-screen"><span className="brand-symbol">M</span> Preparing your workspace…</div>;
   if(!configured)return <main className="setup-screen"><div className="setup-card"><div className="brand-mark"><span className="brand-symbol">M</span> ModelFabric</div><h1>One small setup step.</h1><p>Add your Supabase project URL and public anon key to the frontend environment, then redeploy. The full instructions are in <code>SETUP.md</code>.</p></div></main>;
