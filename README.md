@@ -11,7 +11,8 @@ The `web/` directory contains a React + TypeScript workspace with:
 - Private conversation history, search, and deletion.
 - Explicitly saved long-term memory, kept separate from raw chat history.
 - Hosted inference through a Cloudflare Worker + Workers AI.
-- Wikipedia topic lookup.\n- Read-only public GitHub profile/repository explorer with recent commit context.
+- Wikipedia topic lookup. 
+- Read-only public GitHub profile/repository explorer with recent commit context.
 - Markdown export, browser print-to-PDF, and PPTX generation.
 - Responsive desktop and mobile UI.
 
